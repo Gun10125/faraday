@@ -29,7 +29,7 @@ class MainActivity : Activity() {
         tab = savedInstanceState?.getInt("tab") ?: 0
         val root = column().apply { setBackgroundColor(paper); fitsSystemWindows = true }
         val bar = LinearLayout(this)
-        listOf("Device", "Group", "Setting").forEachIndexed { i, name ->
+        listOf("Device", "Setting").forEachIndexed { i, name ->
             val t = label(name, 16f).apply {
                 setPadding(0, dp(16), 0, dp(16))
                 textAlignment = TextView.TEXT_ALIGNMENT_CENTER
@@ -39,7 +39,7 @@ class MainActivity : Activity() {
             bar.addView(t, LinearLayout.LayoutParams(0, -2, 1f))
         }
         content = column().apply { setPadding(dp(20), dp(8), dp(20), dp(24)) }
-        root.addView(label("faraday", 34f, true).apply { setPadding(dp(20), dp(20), dp(20), 0) })
+        root.addView(label("FARADAY", 34f, true).apply { setPadding(dp(20), dp(20), dp(20), 0) })
         root.addView(bar)
         root.addView(ScrollView(this).apply { addView(content) })
         setContentView(root)
@@ -64,7 +64,6 @@ class MainActivity : Activity() {
         content.removeAllViews()
         when (tab) {
             0 -> DeviceScreen.render(this, content, devices, ::edit, ::wake)
-            1 -> GroupScreen.render(this, content, devices, ::wake)
             else -> SettingsScreen.render(this, content, prefs)
         }
     }
