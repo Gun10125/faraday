@@ -1,0 +1,24 @@
+# Gradle and Kotlin build files
+.gradle/
+.kotlin/
+**/build/
+
+# Android/IDE local configuration
+local.properties
+.idea/
+.vscode/
+*.iml
+
+# Android generated/native build directories
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Signing and secrets
+*.jks
+*.keystore
+keystore.properties
+
+# OS-specific files
+.DS_Store
+Thumbs.db
