@@ -6,6 +6,9 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.os.Bundle
 import android.content.res.Configuration
+import android.animation.ObjectAnimator
+import android.graphics.drawable.GradientDrawable
+import android.view.Gravity
 import android.widget.*
 import org.json.JSONArray
 import org.json.JSONObject
@@ -15,12 +18,13 @@ import kotlin.concurrent.thread
 class MainActivity : Activity() {
     private var ink = Color.parseColor("#12343B")
     private var paper = Color.parseColor("#EEF3F1")
-    private val copper = Color.parseColor("#9A4F1C")
+    private val accent = Color.parseColor("#4A7C86")
     private val prefs by lazy { getSharedPreferences("faraday", MODE_PRIVATE) }
     private var devices = JSONArray()
     private var tab = 0
+    private var editingIndex: Int? = null
     private lateinit var content: LinearLayout
-    private val tabs = mutableListOf<TextView>()
+    private val navLabels = mutableListOf<TextView>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -28,20 +32,70 @@ class MainActivity : Activity() {
         devices = JSONArray(prefs.getString("devices", "[]"))
         tab = savedInstanceState?.getInt("tab") ?: 0
         val root = column().apply { setBackgroundColor(paper); fitsSystemWindows = true }
-        val bar = LinearLayout(this)
-        listOf("Device", "Setting").forEachIndexed { i, name ->
-            val t = label(name, 16f).apply {
-                setPadding(0, dp(16), 0, dp(16))
+        content = column().apply { setPadding(dp(16), dp(8), dp(16), dp(24)) }
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(20), dp(18), dp(20), dp(10))
+            id = 1003
+        }
+        header.addView(
+            TextView(this).apply {
+                text = if (tab == 0) "Devices" else "Setting"
+                textSize = 24f
+                typeface = Typeface.DEFAULT_BOLD
+                setTextColor(ink)
+                id = 1001
+            },
+            LinearLayout.LayoutParams(0, -2, 1f)
+        )
+        header.addView(
+            TextView(this).apply {
+                text = "+"
+                textSize = 26f
+                gravity = Gravity.CENTER
+                typeface = Typeface.DEFAULT_BOLD
+                setTextColor(ink)
+                setPadding(dp(12), dp(4), dp(12), dp(4))
+                id = 1002
+                visibility = if (tab == 0) android.view.View.VISIBLE else android.view.View.GONE
+                setOnClickListener { edit(-1) }
+                background = GradientDrawable().apply {
+                    setColor(Color.argb(24, 74, 124, 134))
+                    shape = GradientDrawable.OVAL
+                }
+            },
+            LinearLayout.LayoutParams(dp(44), dp(44))
+        )
+        root.addView(header)
+        root.addView(
+            ScrollView(this).apply {
+                addView(content)
+                layoutParams = LinearLayout.LayoutParams(-1, 0, 1f)
+            }
+        )
+        val nav = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(dp(10), dp(6), dp(10), dp(10))
+            elevation = dp(8).toFloat()
+            background = GradientDrawable().apply {
+                setColor(if (paper == Color.rgb(35, 35, 35)) Color.rgb(29, 29, 29) else Color.rgb(245, 245, 245))
+                cornerRadii = floatArrayOf(0f, 0f, 0f, 0f, dp(18).toFloat(), dp(18).toFloat(), dp(18).toFloat(), dp(18).toFloat())
+            }
+            id = 1004
+        }
+        listOf("⌂\nDevices", "⚙\nSetting").forEachIndexed { i, name ->
+            val item = TextView(this).apply {
+                text = name
+                textSize = 12f
                 textAlignment = TextView.TEXT_ALIGNMENT_CENTER
+                setPadding(dp(8), dp(6), dp(8), dp(6))
                 setOnClickListener { tab = i; render() }
             }
-            tabs.add(t)
-            bar.addView(t, LinearLayout.LayoutParams(0, -2, 1f))
+            navLabels.add(item)
+            nav.addView(item, LinearLayout.LayoutParams(0, -2, 1f))
         }
-        content = column().apply { setPadding(dp(20), dp(8), dp(20), dp(24)) }
-        root.addView(label("FARADAY", 34f, true).apply { setPadding(dp(20), dp(20), dp(20), 0) })
-        root.addView(bar)
-        root.addView(ScrollView(this).apply { addView(content) })
+        root.addView(nav)
         setContentView(root)
         render()
         if (savedInstanceState == null) all().filter { it.optBoolean("auto") }.forEach { send(it) }
@@ -57,10 +111,57 @@ class MainActivity : Activity() {
     private fun toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_SHORT).show()
 
     private fun render() {
-        tabs.forEachIndexed { i, t ->
-            t.typeface = if (i == tab) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
-            t.setTextColor(if (i == tab) copper else ink)
+        val header = findViewById<LinearLayout>(1003)
+        val nav = findViewById<LinearLayout>(1004)
+        header?.visibility = if (editingIndex == null) android.view.View.VISIBLE else android.view.View.GONE
+        nav?.visibility = if (editingIndex == null) android.view.View.VISIBLE else android.view.View.GONE
+
+        if (editingIndex != null) {
+            val index = editingIndex!!
+            val device = if (index >= 0) devices.getJSONObject(index) else null
+            content.setPadding(0, 0, 0, 0)
+            content.removeAllViews()
+            AddDeviceScreen.render(
+                this,
+                content,
+                index,
+                device,
+                onBack = { editingIndex = null; render() },
+                onSave = { item -> saveDevice(index, item) },
+                onDelete = {
+                    if (index >= 0) {
+                        devices.remove(index)
+                        prefs.edit().putString("devices", devices.toString()).apply()
+                    }
+                    editingIndex = null
+                    render()
+                }
+            )
+            return
         }
+
+        content.setPadding(dp(16), dp(8), dp(16), dp(24))
+        navLabels.forEachIndexed { i, label ->
+            label.typeface = if (i == tab) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+            label.setTextColor(if (i == tab) accent else ink)
+            label.background = GradientDrawable().apply {
+                setColor(if (i == tab) Color.argb(30, 74, 124, 134) else Color.TRANSPARENT)
+                cornerRadius = dp(14).toFloat()
+            }
+            ObjectAnimator.ofFloat(label, "scaleX", 0.92f, 1f).apply {
+                duration = 180
+                start()
+            }
+            ObjectAnimator.ofFloat(label, "scaleY", 0.92f, 1f).apply {
+                duration = 180
+                start()
+            }
+        }
+        val title = findViewById<TextView>(1001)
+        title?.text = if (tab == 0) "Devices" else "Setting"
+        title?.setTextColor(ink)
+        val add = findViewById<TextView>(1002)
+        add?.visibility = if (tab == 0) android.view.View.VISIBLE else android.view.View.GONE
         content.removeAllViews()
         when (tab) {
             0 -> DeviceScreen.render(this, content, devices, ::edit, ::wake)
@@ -79,47 +180,15 @@ class MainActivity : Activity() {
     }
 
     private fun edit(i: Int) {
-        val d = if (i < 0) JSONObject() else devices.getJSONObject(i)
-        val form = column().apply { setPadding(dp(24), dp(8), dp(24), 0) }
-        fun field(hint: String, value: String) = EditText(this).apply {
-            this.hint = hint; setText(value); setSingleLine()
-            form.addView(label(hint, 13f), gap(8))
-            form.addView(this)
-        }
-        val name = field("Name", d.optString("name"))
-        val mac = field("MAC address", d.optString("mac"))
-        val ip = field("Broadcast IP", d.optString("ip", "192.168.1.255"))
-        val port = field("Port", d.optString("port", "9"))
-        val group = field("Group (optional)", d.optString("group"))
-        val auto = CheckBox(this).apply {
-            text = "Wake when the app opens"; isChecked = d.optBoolean("auto")
-        }
-        form.addView(auto, gap())
+        editingIndex = i
+        render()
+    }
 
-        val builder = AlertDialog.Builder(this)
-            .setTitle(if (i < 0) "Add computer" else "Edit computer")
-            .setView(ScrollView(this).apply { addView(form) })
-            .setPositiveButton("Save", null)
-            .setNegativeButton("Cancel", null)
-        if (i >= 0) builder.setNeutralButton("Delete") { _, _ -> devices.remove(i); save() }
-        val dialog = builder.show()
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-            val m = mac.text.toString().trim().uppercase()
-            val p = port.text.toString().toIntOrNull()
-            if (name.text.isBlank()) name.error = "Enter a name"
-            else if (!m.matches(Regex("([0-9A-F]{2}[-:]){5}[0-9A-F]{2}"))) mac.error = "Use AA-BB-CC-DD-EE-FF"
-            else if (ip.text.isBlank()) ip.error = "Enter an IP"
-            else if (p == null || p !in 1..65535) port.error = "1 to 65535"
-            else {
-                val item = JSONObject()
-                    .put("name", name.text.toString().trim()).put("mac", m)
-                    .put("ip", ip.text.toString().trim()).put("port", p)
-                    .put("group", group.text.toString().trim()).put("auto", auto.isChecked)
-                if (i < 0) devices.put(item) else devices.put(i, item)
-                save()
-                dialog.dismiss()
-            }
-        }
+    private fun saveDevice(index: Int, item: JSONObject) {
+        if (index < 0) devices.put(item) else devices.put(index, item)
+        prefs.edit().putString("devices", devices.toString()).apply()
+        editingIndex = null
+        render()
     }
 
     private fun save() {
