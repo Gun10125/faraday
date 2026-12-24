@@ -5,6 +5,7 @@ import android.app.AlertDialog
 import android.graphics.Color
 import android.graphics.Typeface
 import android.os.Bundle
+import android.content.res.Configuration
 import android.widget.*
 import org.json.JSONArray
 import org.json.JSONObject
@@ -12,8 +13,8 @@ import java.net.*
 import kotlin.concurrent.thread
 
 class MainActivity : Activity() {
-    private val ink = Color.parseColor("#12343B")
-    private val paper = Color.parseColor("#EEF3F1")
+    private var ink = Color.parseColor("#12343B")
+    private var paper = Color.parseColor("#EEF3F1")
     private val copper = Color.parseColor("#9A4F1C")
     private val prefs by lazy { getSharedPreferences("faraday", MODE_PRIVATE) }
     private var devices = JSONArray()
@@ -23,6 +24,7 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        applyTheme()
         devices = JSONArray(prefs.getString("devices", "[]"))
         tab = savedInstanceState?.getInt("tab") ?: 0
         val root = column().apply { setBackgroundColor(paper); fitsSystemWindows = true }
@@ -65,6 +67,16 @@ class MainActivity : Activity() {
             1 -> GroupScreen.render(this, content, devices, ::wake)
             else -> SettingsScreen.render(this, content, prefs)
         }
+    }
+
+    private fun applyTheme() {
+        val mode = prefs.getString("theme", "system")
+        val systemDark =
+            (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+                Configuration.UI_MODE_NIGHT_YES
+        val dark = mode == "dark" || (mode == "system" && systemDark)
+        paper = if (dark) Color.rgb(35, 35, 35) else Color.rgb(235, 235, 235)
+        ink = if (dark) Color.rgb(235, 235, 235) else Color.rgb(35, 35, 35)
     }
 
     private fun edit(i: Int) {

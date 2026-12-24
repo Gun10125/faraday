@@ -1,6 +1,7 @@
 package com.example.faraday
 
 import android.app.Activity
+import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -16,13 +17,21 @@ fun Activity.column(): LinearLayout =
         orientation = LinearLayout.VERTICAL
     }
 
-fun Activity.label(text: String, size: Float, bold: Boolean = false): TextView =
-    TextView(this).apply {
+fun Activity.label(text: String, size: Float, bold: Boolean = false): TextView {
+    val prefs = getSharedPreferences("faraday", Activity.MODE_PRIVATE)
+    val mode = prefs.getString("theme", "system")
+    val systemDark =
+        (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES
+    val dark = mode == "dark" || (mode == "system" && systemDark)
+    val textColor = if (dark) Color.rgb(235, 235, 235) else Color.rgb(35, 35, 35)
+    return TextView(this).apply {
         setText(text)
         textSize = size
-        setTextColor(Color.parseColor("#12343B"))
+        setTextColor(textColor)
         if (bold) typeface = Typeface.DEFAULT_BOLD
     }
+}
 
 fun Activity.button(text: String, color: Int, action: () -> Unit): Button =
     Button(this).apply {
