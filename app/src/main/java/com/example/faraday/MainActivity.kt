@@ -4,7 +4,6 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.graphics.Color
 import android.graphics.Typeface
-import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.widget.*
 import org.json.JSONArray
@@ -28,7 +27,7 @@ class MainActivity : Activity() {
         tab = savedInstanceState?.getInt("tab") ?: 0
         val root = column().apply { setBackgroundColor(paper); fitsSystemWindows = true }
         val bar = LinearLayout(this)
-        listOf("Computers", "Groups", "Settings").forEachIndexed { i, name ->
+        listOf("Device", "Group", "Setting").forEachIndexed { i, name ->
             val t = label(name, 16f).apply {
                 setPadding(0, dp(16), 0, dp(16))
                 textAlignment = TextView.TEXT_ALIGNMENT_CENTER
@@ -53,18 +52,7 @@ class MainActivity : Activity() {
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
     private fun all() = List(devices.length()) { devices.getJSONObject(it) }
-    private fun column() = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
     private fun toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_SHORT).show()
-    private fun label(s: String, size: Float, bold: Boolean = false) = TextView(this).apply {
-        text = s; textSize = size; setTextColor(ink)
-        if (bold) typeface = Typeface.DEFAULT_BOLD
-    }
-    private fun button(s: String, color: Int, action: () -> Unit) = Button(this).apply {
-        text = s; isAllCaps = false; setTextColor(Color.WHITE)
-        background = GradientDrawable().apply { setColor(color); cornerRadius = dp(6).toFloat() }
-        setOnClickListener { action() }
-    }
-    private fun gap(top: Int = 12) = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(top) }
 
     private fun render() {
         tabs.forEachIndexed { i, t ->
@@ -73,51 +61,10 @@ class MainActivity : Activity() {
         }
         content.removeAllViews()
         when (tab) {
-            0 -> {
-                if (devices.length() == 0) content.addView(label("No computers yet. Add one to wake it.", 16f), gap())
-                all().forEachIndexed { i, d -> content.addView(row(i, d), gap()) }
-                content.addView(button("Add computer", ink) { edit(-1) }, gap(20))
-            }
-            1 -> {
-                val groups = all().groupBy { it.optString("group").ifEmpty { "No group" } }
-                if (groups.isEmpty()) content.addView(label("Give a computer a group name to see it here.", 16f), gap())
-                groups.forEach { (name, list) ->
-                    content.addView(label(name, 22f, true), gap(20))
-                    content.addView(label(list.joinToString(", ") { it.getString("name") }, 15f))
-                    content.addView(button("Wake group", copper) { wake(list) }, gap(8))
-                }
-            }
-            else -> {
-                content.addView(label("Packets per wake", 16f, true), gap())
-                val counts = listOf(1, 3, 5)
-                content.addView(RadioGroup(this).apply {
-                    counts.forEach { n ->
-                        addView(RadioButton(context).apply {
-                            id = n; text = "$n"; setTextColor(ink)
-                        })
-                    }
-                    check(prefs.getInt("count", 3))
-                    setOnCheckedChangeListener { _, n -> prefs.edit().putInt("count", n).apply() }
-                })
-                content.addView(Switch(this).apply {
-                    text = "Ask before waking"; textSize = 16f; setTextColor(ink)
-                    isChecked = prefs.getBoolean("ask", false)
-                    setOnCheckedChangeListener { _, on -> prefs.edit().putBoolean("ask", on).apply() }
-                }, gap(20))
-            }
+            0 -> DeviceScreen.render(this, content, devices, ::edit, ::wake)
+            1 -> GroupScreen.render(this, content, devices, ::wake)
+            else -> SettingsScreen.render(this, content, prefs)
         }
-    }
-
-    private fun row(i: Int, d: JSONObject) = LinearLayout(this).apply {
-        setPadding(dp(16), dp(12), dp(12), dp(12))
-        background = GradientDrawable().apply { setColor(Color.WHITE); cornerRadius = dp(6).toFloat() }
-        val info = column()
-        info.addView(label(d.getString("name"), 19f, true))
-        info.addView(label(d.getString("mac"), 13f))
-        info.addView(label("Tap to edit", 12f))
-        info.setOnClickListener { edit(i) }
-        addView(info, LinearLayout.LayoutParams(0, -2, 1f))
-        addView(button("Wake", copper) { wake(listOf(d)) })
     }
 
     private fun edit(i: Int) {
