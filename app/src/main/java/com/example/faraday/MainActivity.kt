@@ -1284,15 +1284,15 @@ fun NewSettingsScreen(
                         )
                         HorizontalDivider(color = FrostBorderSubtle)
                         SettingsChoiceRow(
-                            label = stringResource(R.string.language_chinese_traditional),
-                            selected = currentLanguage == AppLocale.TAG_TRADITIONAL_CHINESE,
-                            onClick = { AppLocale.set(context, AppLocale.TAG_TRADITIONAL_CHINESE) }
-                        )
-                        HorizontalDivider(color = FrostBorderSubtle)
-                        SettingsChoiceRow(
                             label = stringResource(R.string.language_english),
                             selected = currentLanguage == AppLocale.TAG_ENGLISH,
                             onClick = { AppLocale.set(context, AppLocale.TAG_ENGLISH) }
+                        )
+                        HorizontalDivider(color = FrostBorderSubtle)
+                        SettingsChoiceRow(
+                            label = stringResource(R.string.language_thai),
+                            selected = currentLanguage == AppLocale.TAG_THAI,
+                            onClick = { AppLocale.set(context, AppLocale.TAG_THAI) }
                         )
                     }
                 }

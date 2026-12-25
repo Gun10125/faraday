@@ -47,6 +47,12 @@
             <intent-filter>
                 <action android:name="com.example.faraday.ACTION_VOICE_WAKE" />
             </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="faraday" android:host="wake" />
+            </intent-filter>
         </activity>
         <service 
             android:name=".WolListenerService"

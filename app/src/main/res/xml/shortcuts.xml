@@ -9,7 +9,14 @@
         <intent
             android:action="com.example.faraday.ACTION_VOICE_WAKE"
             android:targetPackage="com.example.faraday"
-            android:targetClass="com.example.faraday.VoiceWakeActivity" />
+            android:targetClass="com.example.faraday.VoiceWakeActivity">
+            <extra
+                android:name="com.example.faraday.extra.ACTION"
+                android:value="WAKE" />
+            <extra
+                android:name="com.example.faraday.extra.ROUTE"
+                android:value="all" />
+        </intent>
         <categories android:name="android.shortcut.conversation" />
     </shortcut>
 </shortcuts>

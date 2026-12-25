@@ -12,8 +12,8 @@ import java.util.Locale
  *
  * SharedPreferences serves as the single source of truth:
  * - ""      Follow system
- * - "zh-TW" Traditional Chinese
  * - "en"    English
+ * - "th"    Thai
  */
 object AppLocale {
 
@@ -21,8 +21,8 @@ object AppLocale {
     const val KEY_APP_LANGUAGE = "app_language"
 
     const val TAG_SYSTEM = ""
-    const val TAG_TRADITIONAL_CHINESE = "zh-TW"
     const val TAG_ENGLISH = "en"
+    const val TAG_THAI = "th"
 
     fun currentTag(context: Context): String {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
