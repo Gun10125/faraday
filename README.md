@@ -286,4 +286,4 @@ The Python listener is configured with constants at the top of `computer/pc_onof
 
 ## License
 
-This project is licensed under the MIT License. See [LICENSE-wake-on-lan-for-android](LICENSE-wake-on-lan-for-android).
+This project is licensed under the MIT License.
