@@ -63,6 +63,14 @@ val FrostMicro = TextStyle(
     letterSpacing = 0.2.sp
 )
 
+val FrostLog = TextStyle(
+    fontFamily = FontFamily.Monospace,
+    fontWeight = FontWeight.Normal,
+    fontSize = 12.sp,
+    lineHeight = 18.sp,
+    letterSpacing = 0.sp
+)
+
 // Material 3 mapping so existing MaterialTheme.typography.* call sites pick up
 // the Frost scale automatically.
 val Typography = Typography(

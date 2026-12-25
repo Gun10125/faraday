@@ -98,6 +98,18 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_wake_pc_info" />
         </receiver>
+
+        <!-- Remote Phone Wake Widget -->
+        <receiver
+            android:name=".RemoteWakeWidgetProvider"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_remote_wake_info" />
+        </receiver>
     </application>
 </manifest>
 

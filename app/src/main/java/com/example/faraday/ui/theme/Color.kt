@@ -66,6 +66,14 @@ val FrostInfoBorder: Color get() = frostColor(0x400A84FF, 0x660A84FF)
 val FrostShadow: Color get() = frostColor(0x14000000, 0x66000000)
 val FrostSegmentTrack: Color get() = frostColor(0xFFE3E3E8, 0xFF2C2C2E)
 
+// Remote Phone compatibility aliases.
+val FrostAccentGlow: Color get() = FrostAccentDim
+val FrostBlobCool: Color get() = FrostBgSecondary
+val FrostBlobWarm: Color get() = FrostSurfaceElevated
+val FrostBlobWhite: Color get() = FrostSurfaceSolid
+val FrostSurfaceInset: Color get() = FrostSurfaceElevated
+val FrostTrack: Color get() = FrostSegmentTrack
+
 // ---------------------------------------------------------------------------
 // Legacy aliases. Do not add new call sites that depend on the old names.
 // ---------------------------------------------------------------------------

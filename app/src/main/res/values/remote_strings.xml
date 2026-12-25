@@ -1,0 +1,134 @@
+<resources>
+  <string name="widget_remote_name">遠端開機</string>
+  <string name="widget_remote_hint">點擊喚醒已選電腦</string>
+  <string name="widget_remote_no_device">尚未設定電腦 MAC</string>
+  <!-- Main screen -->
+  <string name="app_title">遠端喚醒控制</string>
+  <string name="mode_status_lan">LAN BROADCAST (內網直連)</string>
+  <string name="mode_status_wan">WAN TCP 9876 (外網網關)</string>
+  <string name="target_device_list">目標主機清單</string>
+  <string name="device_count">%1$d 台</string>
+  <plurals name="device_count_plural">
+    <item quantity="other">%1$d 台</item>
+  </plurals>
+  <string name="add_computer">新增電腦</string>
+  <string name="current_selected_target">當前選定目標主機</string>
+  <string name="edit_device_settings">編輯主機設定</string>
+  <string name="mac_copied">已複製 MAC 地址</string>
+  <string name="no_mac">無 MAC</string>
+  <string name="ip_copied">已複製 IP 地址</string>
+  <string name="not_specified">未指定</string>
+  <string name="switch_target_device">切換目標主機</string>
+  <string name="connection_settings">連線位址設定</string>
+  <string name="helper_ipv6_label">家用助手 IPv6 位址 (Port 9876)</string>
+  <string name="target_mac_label">目標電腦 MAC 地址 (WoL Magic Packet)</string>
+  <string name="target_ipv4_label">目標電腦區域 IPv4 (電源控制 Port 9877)</string>
+  <string name="command_sending">指令傳送中...</string>
+  <string name="default_target_name">目標主機</string>
+  <!-- About & update dialog -->
+  <string name="about_app_subtitle">遠端喚醒控制端 (Wake On WAN Remote)</string>
+  <string name="about_version">目前版本：v%1$s</string>
+  <string name="downloading_update_toast">正在下載更新...</string>
+  <string name="download_and_install">下載並安裝</string>
+  <string name="checking_update">正在檢查更新...</string>
+  <string name="update_found">偵測到新版本：%1$s</string>
+  <string name="already_latest">已是最新版本</string>
+  <string name="check_latest_version">檢查最新版本</string>
+  <string name="update_available_banner">有可用的更新</string>
+  <string name="update_available_banner_hint">v%1$s · 點擊查看詳情</string>
+  <string name="update_progress">%1$d%% · %2$.1f MB / %3$.1f MB</string>
+  <string name="update_installer_opened_message">安裝程式已開啟，請依系統提示完成安裝。</string>
+  <string name="update_permission_needed">需要允許安裝未知來源的應用程式</string>
+  <string name="update_allow_install_title">允許安裝</string>
+  <string name="update_allow_install_message">請允許此 App 安裝未知來源的應用程式。完成設定後返回，安裝會自動繼續。</string>
+  <string name="update_allow_install_confirm">允許安裝</string>
+  <string name="update_retry">重試</string>
+  <string name="update_section_title">軟體更新</string>
+  <string name="update_available_version">新版本 v%1$s 已發布</string>
+  <string name="view_on_github">在 GitHub 上查看發行版</string>
+  <string name="close">關閉</string>
+  <!-- Language selector -->
+  <string name="language_title">Language / 語言</string>
+  <string name="language_zh_tw">繁體中文</string>
+  <string name="language_en">English</string>
+  <!-- Appearance selector -->
+  <string name="theme_title">外觀模式</string>
+  <!-- Add / edit device dialogs -->
+  <string name="add_device_title">新增目標電腦</string>
+  <string name="device_name_hint">電腦名稱 (例: 臥室主機)</string>
+  <string name="mac_hint">網卡 MAC (例: AA:BB:CC:DD:EE:FF)</string>
+  <string name="lan_ipv4_optional">區域網路 IPv4 (可選)</string>
+  <string name="pc_secret_optional_label">PC 密鑰 (選用)</string>
+  <string name="pc_secret_optional_caption">選用；僅公開 port-forward 需要。留空則使用共用密鑰。</string>
+  <string name="cancel">取消</string>
+  <string name="new_device_default_name">新主機</string>
+  <string name="add">新增</string>
+  <string name="edit_device_title">編輯目標電腦</string>
+  <string name="device_name_label">電腦名稱</string>
+  <string name="mac_label">網卡 MAC</string>
+  <string name="delete">刪除</string>
+  <string name="device_fallback_name">主機</string>
+  <string name="save">儲存</string>
+  <!-- UI components -->
+  <string name="mode_lan_direct">區域網路直連</string>
+  <string name="mode_wan_helper">遠端助手 (WAN)</string>
+  <string name="mode_lan_description">內網模式：發送 UDP 255.255.255.255:9 WoL 廣播封包</string>
+  <string name="mode_wan_description">外網模式：透過 TCP Port 9876 轉發給常駐家用助手</string>
+  <string name="sending_wake_packet">正在傳送喚醒封包...</string>
+  <string name="wake_target">喚醒 %1$s</string>
+  <string name="wake_computer_one_tap">一鍵喚醒電腦 (WAKE)</string>
+  <string name="mac_prefix">MAC: %1$s</string>
+  <string name="mac_not_set">尚未設定 MAC</string>
+  <string name="power_hibernate">電腦休眠</string>
+  <string name="status_log_copied">已複製狀態日誌至剪貼簿</string>
+  <string name="copy_status_log">複製狀態日誌</string>
+  <string name="sending_control_packet">正在傳送網路控制封包，請稍候...</string>
+  <string name="confirm_action_title">確認執行「%1$s」？</string>
+  <string name="confirm_action_message">即將向目標電腦「%1$s」(%2$s:9877) 發送 UDP 控制封包。請確保電腦已儲存未完成的工作。</string>
+  <string name="confirm_execute">確認執行</string>
+  <!-- Shared secrets -->
+  <string name="security_title">共用密鑰</string>
+  <string name="security_description">選用。內網與 Tailscale 免密鑰；公開 IPv6／IPv4 port-forward 只需設定一次密鑰，之後自動簽章。MQTT 依賴 broker 帳密與主題權限。</string>
+  <string name="helper_secret_label">助手共用密鑰 (Home Phone)</string>
+  <string name="pc_secret_label">PC 守護程式密鑰 (pc_onoff --status)</string>
+  <string name="generate_secret">產生</string>
+  <string name="copy_secret">複製</string>
+  <string name="paste_secret">貼上</string>
+  <string name="show_secret">顯示密鑰</string>
+  <string name="hide_secret">隱藏密鑰</string>
+  <string name="secret_generated">已產生助手密鑰</string>
+  <string name="secret_copied">已複製助手密鑰</string>
+  <string name="secret_pasted">已貼上 PC 密鑰</string>
+  <string name="secret_empty">密鑰為空</string>
+  <string name="clipboard_empty">剪貼簿沒有可用文字</string>
+  <string name="secrets_saved">密鑰已儲存</string>
+  <string name="error_helper_secret_missing">尚未設定助手共用密鑰</string>
+  <string name="error_pc_secret_missing">尚未設定 PC 密鑰</string>
+  <!-- Widget -->
+  <string name="widget_remote_device_title">%1$s 開機</string>
+  <string name="widget_remote_target_mac">目標: %1$s</string>
+  <string name="widget_no_target_toast">尚未設定目標電腦，請先開啟 App 設定</string>
+  <string name="widget_no_helper_ipv6">尚未設定 Helper IPv6 地址</string>
+  <string name="widget_helper_secret_missing">尚未設定助手密鑰，請開啟 App 的共用密鑰設定</string>
+  <string name="widget_sent_status">已發送 %1$s (%2$s)</string>
+  <string name="widget_wake_sent_toast">已發送喚醒至 %1$s: %2$s</string>
+  <string name="widget_send_failed">發送失敗: %1$s</string>
+  <!-- Update manager -->
+  <string name="update_installer_not_found">找不到安裝檔</string>
+  <string name="update_release_assets_missing">此版本沒有可用的更新檔案</string>
+  <string name="update_checksum_missing">此版本缺少 SHA-256 校驗檔，已停止下載</string>
+  <string name="update_verify_failed">檔案校驗失敗，已刪除下載</string>
+  <string name="update_untrusted_url">下載來源未通過安全檢查</string>
+  <string name="update_install_settings_failed">無法開啟安裝設定</string>
+  <!-- Default device names -->
+  <string name="default_device_primary">主要電腦</string>
+  <!-- Frost redesign additions -->
+  <string name="power_lock">鎖定電腦</string>
+  <string name="power_sleep_caption">暫停工作階段</string>
+  <string name="power_hibernate_caption">儲存至磁碟</string>
+  <string name="power_reboot_caption">重新啟動</string>
+  <string name="power_shutdown_caption">關閉電源</string>
+  <string name="power_lock_caption">鎖定工作階段</string>
+  <string name="activity_title">活動紀錄</string>
+  <string name="activity_last_result">最近一次指令結果</string>
+</resources>

@@ -34,6 +34,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Computer
 import androidx.compose.material.icons.filled.Done
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Home
@@ -474,6 +475,9 @@ fun MainScreen(
                                 brokerUrl = brokerUrl
                             )
                         }
+                        Tab.Remote -> {
+                            RemoteWakeMainScreen()
+                        }
                         Tab.Settings -> {
                             NewSettingsScreen(
                                 configManager = configManager,
@@ -522,6 +526,15 @@ fun MainScreen(
                             onClick = { currentTab = Tab.Settings },
                             icon = { Icon(Icons.Default.Settings, contentDescription = null, modifier = Modifier.size(24.dp)) },
                             label = stringResource(R.string.tab_settings),
+                            selectedColor = AccentEmerald
+                        )
+                        
+                        // Remote Phone tab
+                        GlassNavItem(
+                            selected = currentTab == Tab.Remote,
+                            onClick = { currentTab = Tab.Remote },
+                            icon = { Icon(Icons.Default.Computer, contentDescription = null, modifier = Modifier.size(24.dp)) },
+                            label = "Remote",
                             selectedColor = AccentEmerald
                         )
                     }
@@ -582,6 +595,7 @@ fun MainScreen(
 enum class Tab {
     Server,
     Connections,
+    Remote,
     Settings
 }
         
