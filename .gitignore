@@ -9,6 +9,17 @@ local.properties
 .vscode/
 *.iml
 
+# Crash and memory dump files
+*.hprof
+*.hprof.*
+hs_err_pid*.log
+hs_err_pid*.mdmp
+
+# Android build artifacts
+*.apk
+*.aab
+*.ap_
+
 # Android generated/native build directories
 captures/
 .externalNativeBuild/

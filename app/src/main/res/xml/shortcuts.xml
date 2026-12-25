@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="wake_pc_shortcut"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_wake_pc_short"
+        android:shortcutLongLabel="@string/shortcut_wake_pc_long">
+        <intent
+            android:action="com.example.faraday.ACTION_VOICE_WAKE"
+            android:targetPackage="com.example.faraday"
+            android:targetClass="com.example.faraday.VoiceWakeActivity" />
+        <categories android:name="android.shortcut.conversation" />
+    </shortcut>
+</shortcuts>
+
