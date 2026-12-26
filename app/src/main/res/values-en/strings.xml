@@ -176,6 +176,8 @@
     <string name="dialog_mac">NIC MAC</string>
     <string name="dialog_ip_optional">LAN IPv4 (optional)</string>
     <string name="default_device_host">PC</string>
+    <string name="dialog_invalid_mac">Invalid MAC address. Use AA:BB:CC:DD:EE:FF.</string>
+    <string name="dialog_invalid_ipv4">Invalid IPv4 address. Use 192.168.1.50.</string>
 
     <!-- MQTT devices screen -->
     <string name="mqtt_delete_title">Delete device?</string>

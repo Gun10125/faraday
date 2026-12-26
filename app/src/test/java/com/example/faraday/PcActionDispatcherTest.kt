@@ -14,6 +14,28 @@ class PcActionDispatcherTest {
     private val validIp = "127.0.0.1"
     private val testPcSecret = "test-pc-secret-0123456789abcdef"
 
+    @Test
+    fun testNetworkAddressValidation() {
+        assertTrue(PcActionDispatcher.isValidMac("AA:BB:CC:DD:EE:FF"))
+        assertTrue(PcActionDispatcher.isValidMac("aa-bb-cc-dd-ee-ff"))
+        assertTrue(PcActionDispatcher.isValidMac("AABBCCDDEEFF"))
+        assertTrue(PcActionDispatcher.isValidMac("  aabbccddeeff  "))
+        assertFalse(PcActionDispatcher.isValidMac("AA:BB-CC:DD-EE:FF"))
+        assertFalse(PcActionDispatcher.isValidMac("AA:BB:CC:DD:EE"))
+        assertFalse(PcActionDispatcher.isValidMac("GG:BB:CC:DD:EE:FF"))
+
+        assertTrue(PcActionDispatcher.isValidIpv4("192.168.1.50"))
+        assertTrue(PcActionDispatcher.isValidIpv4("  192.168.001.050  "))
+        assertTrue(PcActionDispatcher.isValidIpv4("0.0.0.0"))
+        assertFalse(PcActionDispatcher.isValidIpv4("256.1.1.1"))
+        assertFalse(PcActionDispatcher.isValidIpv4("192.168.1"))
+        assertFalse(PcActionDispatcher.isValidIpv4("192.168.1.1.1"))
+        assertFalse(PcActionDispatcher.isValidIpv4("disadasdasadas12314315412412"))
+
+        assertEquals("AABBCCDDEEFF", PcActionDispatcher.normalizeMac("aabbccddeeff").replace(":", ""))
+        assertEquals("AA:BB:CC:DD:EE:FF", PcActionDispatcher.normalizeMac("aa-bb-cc-dd-ee-ff"))
+    }
+
     private fun dispatcherWithSecret(
         port: Int = 9877,
         secret: () -> String = { testPcSecret }

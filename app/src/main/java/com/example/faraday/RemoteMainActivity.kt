@@ -682,7 +682,6 @@ fun RemoteWakeMainScreen() {
         if (showEditDeviceDialog && deviceToEdit != null) {
             EditDeviceDialog(
                 device = deviceToEdit!!,
-                canDelete = devices.size > 1,
                 onDismiss = {
                     showEditDeviceDialog = false
                     deviceToEdit = null
@@ -1812,7 +1811,10 @@ fun PrecisionOutlinedTextField(
     onValueChange: (String) -> Unit,
     label: String,
     icon: ImageVector,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    keyboardOptions: KeyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii),
+    isError: Boolean = false,
+    supportingText: (@Composable () -> Unit)? = null
 ) {
     Column {
         Text(
@@ -1844,7 +1846,9 @@ fun PrecisionOutlinedTextField(
                 unfocusedLeadingIconColor = FrostTextTertiary
             ),
             singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii),
+            isError = isError,
+            supportingText = supportingText,
+            keyboardOptions = keyboardOptions,
             textStyle = MaterialTheme.typography.bodyMedium.copy(
                 color = FrostTextPrimary,
                 fontSize = 15.sp
@@ -2045,6 +2049,10 @@ fun AddDeviceDialog(
     var pcSecret by remember { mutableStateOf("") }
     var pcSecretVisible by remember { mutableStateOf(false) }
     val context = LocalContext.current
+    val macValid = PcActionDispatcher.isValidMac(mac)
+    val ipValid = ip.isBlank() || PcActionDispatcher.isValidIpv4(ip)
+    val macError = mac.isNotBlank() && !macValid
+    val ipError = ip.isNotBlank() && !ipValid
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -2067,16 +2075,31 @@ fun AddDeviceDialog(
             Spacer(modifier = Modifier.height(12.dp))
             PrecisionOutlinedTextField(
                 value = mac,
-                onValueChange = { mac = it },
+                onValueChange = { input ->
+                    mac = input.uppercase()
+                        .filter { it.isDigit() || it in 'A'..'F' || it == ':' || it == '-' }
+                        .take(17)
+                },
                 label = stringResource(R.string.mac_hint),
-                icon = Icons.Default.Lan
+                icon = Icons.Default.Lan,
+                isError = macError,
+                supportingText = if (macError) {
+                    { Text(stringResource(R.string.dialog_invalid_mac), color = FrostDanger, style = FrostCaption) }
+                } else null
             )
             Spacer(modifier = Modifier.height(12.dp))
             PrecisionOutlinedTextField(
                 value = ip,
-                onValueChange = { ip = it },
+                onValueChange = { input ->
+                    ip = input.filter { it.isDigit() || it == '.' }.take(15)
+                },
                 label = stringResource(R.string.lan_ipv4_optional),
-                icon = Icons.Default.Dns
+                icon = Icons.Default.Dns,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                isError = ipError,
+                supportingText = if (ipError) {
+                    { Text(stringResource(R.string.dialog_invalid_ipv4), color = FrostDanger, style = FrostCaption) }
+                } else null
             )
             Spacer(modifier = Modifier.height(12.dp))
             PrecisionSecretField(
@@ -2110,16 +2133,16 @@ fun AddDeviceDialog(
                 }
                 Button(
                     onClick = {
-                        if (mac.isNotBlank()) {
+                        if (macValid && ipValid) {
                             onConfirm(
                                 name.ifBlank { context.getString(R.string.new_device_default_name) },
-                                mac.trim(),
+                                PcActionDispatcher.normalizeMac(mac),
                                 ip.trim(),
                                 pcSecret.trim()
                             )
                         }
                     },
-                    enabled = mac.isNotBlank(),
+                    enabled = macValid && ipValid,
                     modifier = Modifier
                         .weight(1f)
                         .height(46.dp),
@@ -2144,7 +2167,6 @@ fun AddDeviceDialog(
 @Composable
 fun EditDeviceDialog(
     device: RemoteDeviceProfile,
-    canDelete: Boolean,
     onDismiss: () -> Unit,
     onSave: (name: String, mac: String, ip: String, pcSecret: String) -> Unit,
     onDelete: () -> Unit
@@ -2155,6 +2177,10 @@ fun EditDeviceDialog(
     var pcSecret by remember { mutableStateOf(device.pcSecret) }
     var pcSecretVisible by remember { mutableStateOf(false) }
     val context = LocalContext.current
+    val macValid = PcActionDispatcher.isValidMac(mac)
+    val ipValid = ip.isBlank() || PcActionDispatcher.isValidIpv4(ip)
+    val macError = mac.isNotBlank() && !macValid
+    val ipError = ip.isNotBlank() && !ipValid
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -2177,16 +2203,31 @@ fun EditDeviceDialog(
             Spacer(modifier = Modifier.height(12.dp))
             PrecisionOutlinedTextField(
                 value = mac,
-                onValueChange = { mac = it },
+                onValueChange = { input ->
+                    mac = input.uppercase()
+                        .filter { it.isDigit() || it in 'A'..'F' || it == ':' || it == '-' }
+                        .take(17)
+                },
                 label = stringResource(R.string.mac_label),
-                icon = Icons.Default.Lan
+                icon = Icons.Default.Lan,
+                isError = macError,
+                supportingText = if (macError) {
+                    { Text(stringResource(R.string.dialog_invalid_mac), color = FrostDanger, style = FrostCaption) }
+                } else null
             )
             Spacer(modifier = Modifier.height(12.dp))
             PrecisionOutlinedTextField(
                 value = ip,
-                onValueChange = { ip = it },
+                onValueChange = { input ->
+                    ip = input.filter { it.isDigit() || it == '.' }.take(15)
+                },
                 label = stringResource(R.string.lan_ipv4_optional),
-                icon = Icons.Default.Dns
+                icon = Icons.Default.Dns,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                isError = ipError,
+                supportingText = if (ipError) {
+                    { Text(stringResource(R.string.dialog_invalid_ipv4), color = FrostDanger, style = FrostCaption) }
+                } else null
             )
             Spacer(modifier = Modifier.height(12.dp))
             PrecisionSecretField(
@@ -2198,25 +2239,23 @@ fun EditDeviceDialog(
                 onToggleVisibility = { pcSecretVisible = !pcSecretVisible }
             )
 
-            if (canDelete) {
-                Spacer(modifier = Modifier.height(8.dp))
-                TextButton(
-                    onClick = onDelete,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Delete,
-                        contentDescription = null,
-                        tint = FrostDanger,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = stringResource(R.string.delete),
-                        color = FrostDanger,
-                        style = FrostCallout
-                    )
-                }
+            Spacer(modifier = Modifier.height(8.dp))
+            TextButton(
+                onClick = onDelete,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Delete,
+                    contentDescription = null,
+                    tint = FrostDanger,
+                    modifier = Modifier.size(16.dp)
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = stringResource(R.string.delete),
+                    color = FrostDanger,
+                    style = FrostCallout
+                )
             }
 
             Spacer(modifier = Modifier.height(14.dp))
@@ -2241,16 +2280,16 @@ fun EditDeviceDialog(
                 }
                 Button(
                     onClick = {
-                        if (mac.isNotBlank()) {
+                        if (macValid && ipValid) {
                             onSave(
                                 name.ifBlank { context.getString(R.string.device_fallback_name) },
-                                mac.trim(),
+                                PcActionDispatcher.normalizeMac(mac),
                                 ip.trim(),
                                 pcSecret.trim()
                             )
                         }
                     },
-                    enabled = mac.isNotBlank(),
+                    enabled = macValid && ipValid,
                     modifier = Modifier
                         .weight(1f)
                         .height(46.dp),

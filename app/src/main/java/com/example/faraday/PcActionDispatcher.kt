@@ -39,9 +39,33 @@ class PcActionDispatcher(
     companion object {
         private const val TAG = "PcActionDispatcher"
         const val PC_SECRET_MISSING_ERROR = "Shared PC secret is not configured"
-        private val MAC_REGEX = Regex("^([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}$")
-        private val IPV4_REGEX = Regex("^((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$")
+        private val MAC_COLON_REGEX = Regex("^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$")
+        private val MAC_DASH_REGEX = Regex("^([0-9A-Fa-f]{2}-){5}[0-9A-Fa-f]{2}$")
+        private val MAC_BARE_REGEX = Regex("^[0-9A-Fa-f]{12}$")
         private val KNOWN_POWER_ACTIONS = setOf("SHUTDOWN", "REBOOT", "SLEEP", "HIBERNATE", "LOCK")
+
+        fun isValidMac(mac: String): Boolean {
+            val trimmed = mac.trim()
+            return MAC_COLON_REGEX.matches(trimmed) ||
+                MAC_DASH_REGEX.matches(trimmed) ||
+                MAC_BARE_REGEX.matches(trimmed)
+        }
+
+        fun isValidIpv4(ip: String): Boolean {
+            val parts = ip.trim().split('.')
+            if (parts.size != 4) return false
+
+            return parts.all { part ->
+                part.isNotEmpty() &&
+                    part.length <= 3 &&
+                    part.all { it.isDigit() } &&
+                    (part.toIntOrNull() ?: -1) in 0..255
+            }
+        }
+
+        fun normalizeMac(mac: String): String =
+            mac.trim().replace("-", "").replace(":", "").uppercase()
+                .chunked(2).joinToString(":")
     }
 
     suspend fun dispatch(rawCommand: String, source: String = "local"): PcActionResult = withContext(Dispatchers.IO) {
@@ -169,8 +193,8 @@ class PcActionDispatcher(
         }
     }
 
-    fun isValidMac(mac: String): Boolean = MAC_REGEX.matches(mac.trim())
+    fun isValidMac(mac: String): Boolean = Companion.isValidMac(mac)
 
-    fun isValidIpv4(ip: String): Boolean = IPV4_REGEX.matches(ip.trim())
+    fun isValidIpv4(ip: String): Boolean = Companion.isValidIpv4(ip)
 }
 

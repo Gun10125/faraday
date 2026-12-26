@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Computer
@@ -46,6 +47,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
@@ -591,7 +593,6 @@ fun ServerScreen(
         deviceToEdit?.let { device ->
             EditComputerDialog(
                 device = device,
-                canDelete = devices.size > 1,
                 onDismiss = { deviceToEdit = null },
                 onSave = { name, mac, ip, pcSecret ->
                     profileManager.updateDevice(
@@ -947,6 +948,10 @@ fun AddComputerDialog(
     var pcSecret by remember { mutableStateOf("") }
     var pcSecretVisible by remember { mutableStateOf(false) }
     val newHostName = stringResource(R.string.default_device_new_host)
+    val macValid = PcActionDispatcher.isValidMac(mac)
+    val ipValid = ip.isBlank() || PcActionDispatcher.isValidIpv4(ip)
+    val macError = mac.isNotBlank() && !macValid
+    val ipError = ip.isNotBlank() && !ipValid
 
     Dialog(onDismissRequest = onDismiss) {
         val shape = RoundedCornerShape(28.dp)
@@ -982,13 +987,29 @@ fun AddComputerDialog(
                 DialogTextField(
                     label = stringResource(R.string.dialog_mac_with_example),
                     value = mac,
-                    onValueChange = { mac = it }
+                    onValueChange = { input ->
+                        mac = input.uppercase()
+                            .filter { it.isDigit() || it in 'A'..'F' || it == ':' || it == '-' }
+                            .take(17)
+                    },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii),
+                    isError = macError,
+                    supportingText = if (macError) {
+                        { Text(stringResource(R.string.dialog_invalid_mac), color = FrostDanger, style = FrostCaption) }
+                    } else null
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 DialogTextField(
                     label = stringResource(R.string.dialog_ip_optional_power),
                     value = ip,
-                    onValueChange = { ip = it }
+                    onValueChange = { input ->
+                        ip = input.filter { it.isDigit() || it == '.' }.take(15)
+                    },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    isError = ipError,
+                    supportingText = if (ipError) {
+                        { Text(stringResource(R.string.dialog_invalid_ipv4), color = FrostDanger, style = FrostCaption) }
+                    } else null
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 PcSecretField(
@@ -1001,10 +1022,15 @@ fun AddComputerDialog(
                 DialogActions(
                     onDismiss = onDismiss,
                     confirmLabel = stringResource(R.string.action_add),
-                    confirmEnabled = mac.isNotBlank(),
+                    confirmEnabled = macValid && ipValid,
                     onConfirm = {
-                        if (mac.isNotBlank()) {
-                            onConfirm(name.ifBlank { newHostName }, mac.trim(), ip.trim(), pcSecret.trim())
+                        if (macValid && ipValid) {
+                            onConfirm(
+                                name.ifBlank { newHostName },
+                                PcActionDispatcher.normalizeMac(mac),
+                                ip.trim(),
+                                pcSecret.trim()
+                            )
                         }
                     }
                 )
@@ -1016,7 +1042,6 @@ fun AddComputerDialog(
 @Composable
 fun EditComputerDialog(
     device: DeviceProfile,
-    canDelete: Boolean,
     onDismiss: () -> Unit,
     onSave: (name: String, mac: String, ip: String, pcSecret: String) -> Unit,
     onDelete: () -> Unit
@@ -1027,6 +1052,10 @@ fun EditComputerDialog(
     var pcSecret by remember { mutableStateOf(device.pcSecret) }
     var pcSecretVisible by remember { mutableStateOf(false) }
     val fallbackHostName = stringResource(R.string.default_device_host)
+    val macValid = PcActionDispatcher.isValidMac(mac)
+    val ipValid = ip.isBlank() || PcActionDispatcher.isValidIpv4(ip)
+    val macError = mac.isNotBlank() && !macValid
+    val ipError = ip.isNotBlank() && !ipValid
 
     Dialog(onDismissRequest = onDismiss) {
         val shape = RoundedCornerShape(28.dp)
@@ -1062,13 +1091,29 @@ fun EditComputerDialog(
                 DialogTextField(
                     label = stringResource(R.string.dialog_mac),
                     value = mac,
-                    onValueChange = { mac = it }
+                    onValueChange = { input ->
+                        mac = input.uppercase()
+                            .filter { it.isDigit() || it in 'A'..'F' || it == ':' || it == '-' }
+                            .take(17)
+                    },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii),
+                    isError = macError,
+                    supportingText = if (macError) {
+                        { Text(stringResource(R.string.dialog_invalid_mac), color = FrostDanger, style = FrostCaption) }
+                    } else null
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 DialogTextField(
                     label = stringResource(R.string.dialog_ip_optional),
                     value = ip,
-                    onValueChange = { ip = it }
+                    onValueChange = { input ->
+                        ip = input.filter { it.isDigit() || it == '.' }.take(15)
+                    },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    isError = ipError,
+                    supportingText = if (ipError) {
+                        { Text(stringResource(R.string.dialog_invalid_ipv4), color = FrostDanger, style = FrostCaption) }
+                    } else null
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 PcSecretField(
@@ -1083,24 +1128,25 @@ fun EditComputerDialog(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    if (canDelete) {
-                        IconButton(onClick = onDelete) {
-                            Icon(
-                                imageVector = Icons.Default.Delete,
-                                contentDescription = stringResource(R.string.action_delete),
-                                tint = FrostDanger
-                            )
-                        }
-                    } else {
-                        Spacer(modifier = Modifier.width(1.dp))
+                    IconButton(onClick = onDelete) {
+                        Icon(
+                            imageVector = Icons.Default.Delete,
+                            contentDescription = stringResource(R.string.action_delete),
+                            tint = FrostDanger
+                        )
                     }
                     DialogActions(
                         onDismiss = onDismiss,
                         confirmLabel = stringResource(R.string.action_save),
-                        confirmEnabled = mac.isNotBlank(),
+                        confirmEnabled = macValid && ipValid,
                         onConfirm = {
-                            if (mac.isNotBlank()) {
-                                onSave(name.ifBlank { fallbackHostName }, mac.trim(), ip.trim(), pcSecret.trim())
+                            if (macValid && ipValid) {
+                                onSave(
+                                    name.ifBlank { fallbackHostName },
+                                    PcActionDispatcher.normalizeMac(mac),
+                                    ip.trim(),
+                                    pcSecret.trim()
+                                )
                             }
                         }
                     )
@@ -1153,7 +1199,9 @@ private fun DialogTextField(
     onValueChange: (String) -> Unit,
     visualTransformation: VisualTransformation = VisualTransformation.None,
     trailingIcon: (@Composable () -> Unit)? = null,
-    supportingText: (@Composable () -> Unit)? = null
+    supportingText: (@Composable () -> Unit)? = null,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    isError: Boolean = false
 ) {
     OutlinedTextField(
         value = value,
@@ -1163,6 +1211,8 @@ private fun DialogTextField(
         visualTransformation = visualTransformation,
         trailingIcon = trailingIcon,
         supportingText = supportingText,
+        isError = isError,
+        keyboardOptions = keyboardOptions,
         colors = OutlinedTextFieldDefaults.colors(
             focusedBorderColor = FrostAccentBorder,
             unfocusedBorderColor = FrostBorderSubtle,
