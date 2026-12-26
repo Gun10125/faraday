@@ -335,6 +335,10 @@ fun MainScreen(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
+    val navigationBarInset = WindowInsets.navigationBars
+        .asPaddingValues()
+        .calculateBottomPadding()
+
     WakeOnLanTheme {
         FrostBackground(modifier = Modifier.fillMaxSize()) {
             if (showAddDevice) {
@@ -362,7 +366,10 @@ fun MainScreen(
                 Crossfade(
                     targetState = currentTab,
                     animationSpec = tween(220),
-                    label = "TabSwitch"
+                    label = "TabSwitch",
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(bottom = 88.dp + navigationBarInset)
                 ) { tab ->
                     when (tab) {
                         Tab.Server -> {
@@ -665,7 +672,7 @@ fun NewSettingsScreen(
                 .fillMaxSize()
                 .padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(24.dp),
-            contentPadding = PaddingValues(top = 12.dp, bottom = 120.dp)
+            contentPadding = PaddingValues(top = 12.dp, bottom = 24.dp)
         ) {
             item {
                 Column {
